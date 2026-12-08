@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="admin-shell">
+  <aside class="sidebar">
+    <div class="wordmark">
+      <span class="icon-badge icon-badge-primary">{{ icon('wifi', 18) }}</span>
+      Hotspot Admin
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard.home') }}" class="nav-item {{ 'active' if active_page == 'home' }}">{{ icon('grid') }} Sessions</a>
+      <a href="{{ url_for('dashboard.analytics') }}" class="nav-item {{ 'active' if active_page == 'analytics' }}">{{ icon('bar-chart') }} Analytics</a>
+      <a href="{{ url_for('dashboard.users') }}" class="nav-item {{ 'active' if active_page == 'users' }}">{{ icon('users') }} Users</a>
+      <a href="{{ url_for('dashboard.logs') }}" class="nav-item {{ 'active' if active_page == 'logs' }}">{{ icon('list') }} Logs</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="signed-in-as">Signed in as {{ session.get('admin_username', '') }}</div>
+      <form method="post" action="{{ url_for('dashboard.logout') }}">
+        <button class="nav-item" type="submit">{{ icon('log-out') }} Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div class="wordmark">{{ icon('wifi') }} Hotspot Admin</div>
+      <div class="nav-links">
+        <a href="{{ url_for('dashboard.home') }}" class="nav-link {{ 'active' if active_page == 'home' }}">Sessions</a>
+        <a href="{{ url_for('dashboard.analytics') }}" class="nav-link {{ 'active' if active_page == 'analytics' }}">Analytics</a>
+        <a href="{{ url_for('dashboard.users') }}" class="nav-link {{ 'active' if active_page == 'users' }}">Users</a>
+        <a href="{{ url_for('dashboard.logs') }}" class="nav-link {{ 'active' if active_page == 'logs' }}">Logs</a>
+      </div>
+    </div>
+    <div class="admin-content">
+      {% block admin_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

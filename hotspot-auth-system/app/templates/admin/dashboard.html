@@ -1,0 +1,85 @@
+{% extends "admin/_layout.html" %}
+{% set active_page = "home" %}
+{% block title %}Sessions — Hotspot Admin{% endblock %}
+{% block admin_content %}
+<div class="section-header">
+  <h2>{{ icon('grid') }} Sessions</h2>
+  <a href="{{ url_for('dashboard.analytics') }}" class="btn btn-secondary btn-sm">{{ icon('bar-chart', 16) }} View analytics</a>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-tile">
+    <span class="icon-badge icon-badge-success">{{ icon('wifi') }}</span>
+    <div>
+      <div class="stat-value">{{ stats.active_sessions }}</div>
+      <div class="stat-label">Active sessions</div>
+    </div>
+  </div>
+  <div class="stat-tile">
+    <span class="icon-badge icon-badge-primary">{{ icon('activity') }}</span>
+    <div>
+      <div class="stat-value">{{ stats.total_sessions }}</div>
+      <div class="stat-label">Total sessions</div>
+    </div>
+  </div>
+  <div class="stat-tile">
+    <span class="icon-badge icon-badge-blue">{{ icon('clock') }}</span>
+    <div>
+      <div class="stat-value">{{ stats.avg_session_minutes }}</div>
+      <div class="stat-label">Avg. session (min)</div>
+    </div>
+  </div>
+  <div class="stat-tile">
+    <span class="icon-badge icon-badge-amber">{{ icon('alert-triangle') }}</span>
+    <div>
+      <div class="stat-value">{{ stats.failed_logins }}</div>
+      <div class="stat-label">Failed logins</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-header">
+  <h2>Active sessions</h2>
+</div>
+
+<div class="table-card">
+  {% if sessions %}
+  <table>
+    <thead>
+      <tr>
+        <th>User</th>
+        <th>IP address</th>
+        <th>MAC address</th>
+        <th>Started</th>
+        <th>Last seen</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in sessions %}
+      <tr>
+        <td class="flex-center-gap">
+          <span class="icon-badge icon-badge-success" style="width:28px;height:28px;">{{ icon('user', 14) }}</span>
+          {{ s.username }}
+        </td>
+        <td>{{ s.ip_address }}</td>
+        <td>{{ s.mac_address or '—' }}</td>
+        <td>{{ s.session_start }}</td>
+        <td>{{ s.last_seen }}</td>
+        <td>
+          <form method="post" action="{{ url_for('dashboard.revoke_session', session_id=s.id) }}">
+            <button class="btn btn-danger" type="submit">{{ icon('power', 14) }} Revoke</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    {{ icon('wifi-off', 32) }}
+    <div>No active sessions right now.</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

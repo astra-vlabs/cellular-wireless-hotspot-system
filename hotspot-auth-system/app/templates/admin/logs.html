@@ -1,0 +1,93 @@
+{% extends "admin/_layout.html" %}
+{% set active_page = "logs" %}
+{% block title %}Logs — Hotspot Admin{% endblock %}
+{% block admin_content %}
+
+<div class="section-header">
+  <h2>{{ icon('list') }} Session history</h2>
+</div>
+
+<div class="table-card mb-lg">
+  {% if history %}
+  <table>
+    <thead>
+      <tr>
+        <th>User</th>
+        <th>IP</th>
+        <th>Start</th>
+        <th>End</th>
+        <th>Status</th>
+        <th>Reason</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in history %}
+      <tr>
+        <td>{{ s.username }}</td>
+        <td>{{ s.ip_address }}</td>
+        <td>{{ s.session_start }}</td>
+        <td>{{ s.session_end or '—' }}</td>
+        <td>
+          {% if s.active %}
+          <span class="badge badge-active">{{ icon('wifi', 12) }} Active</span>
+          {% else %}
+          <span class="badge badge-inactive">{{ icon('x-circle', 12) }} Ended</span>
+          {% endif %}
+        </td>
+        <td>{{ s.end_reason or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    {{ icon('clock', 32) }}
+    <div>No session history yet.</div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="section-header">
+  <h2>{{ icon('activity') }} Event log</h2>
+</div>
+
+<div class="table-card">
+  {% if events %}
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Type</th>
+        <th>Message</th>
+        <th>IP</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td class="caption-sm">{{ e.created_at }}</td>
+        <td>
+          {% if e.event_type == 'login_success' %}
+          <span class="badge badge-active">{{ icon('check-circle', 12) }} login_success</span>
+          {% elif e.event_type == 'login_failure' %}
+          <span class="badge" style="background:#fef1ee;color:var(--color-error-text);">{{ icon('x-circle', 12) }} login_failure</span>
+          {% elif e.event_type == 'session_end' %}
+          <span class="badge badge-inactive">{{ icon('power', 12) }} session_end</span>
+          {% else %}
+          <span class="badge" style="background:var(--color-surface-strong);color:var(--color-muted);">{{ icon('shield', 12) }} system</span>
+          {% endif %}
+        </td>
+        <td>{{ e.message }}</td>
+        <td>{{ e.ip_address or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    {{ icon('activity', 32) }}
+    <div>No events logged yet.</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

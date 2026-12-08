@@ -1,0 +1,218 @@
+{% extends "admin/_layout.html" %}
+{% set active_page = "analytics" %}
+{% block title %}Analytics — Hotspot Admin{% endblock %}
+{% block admin_content %}
+
+{% set a = analytics %}
+{% set spd_max = (a.sessions_per_day | map(attribute='count') | list | max) or 1 %}
+{% set lpd_max = ((a.logins_per_day | map(attribute='success') | list) + (a.logins_per_day | map(attribute='failure') | list)) | max or 1 %}
+{% set nupd_max = (a.new_users_per_day | map(attribute='count') | list | max) or 1 %}
+{% set hour_max = (a.hourly_activity | map(attribute='count') | list | max) or 1 %}
+{% set dur_max = (a.duration_stats.buckets | map(attribute='count') | list | max) or 1 %}
+{% set reason_total = (a.end_reason_breakdown | sum(attribute='count')) or 1 %}
+{% set top_user_max = (a.top_users | map(attribute='session_count') | list | max) or 1 %}
+{% set reason_colors = {'idle_timeout': 'var(--color-chart-3)', 'admin_revoked': 'var(--color-chart-1)', 'user_logout': 'var(--color-chart-2)', 'max_duration_reached': 'var(--color-chart-4)', 'left_network': 'var(--color-chart-5)', 're-authenticated': 'var(--color-muted-soft)', 'shutdown': 'var(--color-ink)'} %}
+
+<div class="section-header">
+  <h2>{{ icon('bar-chart') }} Analytics</h2>
+  <div class="range-picker">
+    <a href="{{ url_for('dashboard.analytics', days=7) }}" class="{{ 'active' if selected_days == 7 }}">7d</a>
+    <a href="{{ url_for('dashboard.analytics', days=14) }}" class="{{ 'active' if selected_days == 14 }}">14d</a>
+    <a href="{{ url_for('dashboard.analytics', days=30) }}" class="{{ 'active' if selected_days == 30 }}">30d</a>
+    <a href="{{ url_for('dashboard.analytics', days=90) }}" class="{{ 'active' if selected_days == 90 }}">90d</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-tile">
+    <span class="icon-badge icon-badge-primary">{{ icon('trending-up') }}</span>
+    <div>
+      <div class="stat-value">{{ a.peak_concurrent.peak }}</div>
+      <div class="stat-label">Peak concurrent sessions{% if a.peak_concurrent.peak_at %} · {{ a.peak_concurrent.peak_at }}{% endif %}</div>
+    </div>
+  </div>
+  <div class="stat-tile">
+    <span class="icon-badge icon-badge-blue">{{ icon('clock') }}</span>
+    <div>
+      <div class="stat-value">{{ a.duration_stats.median }}m</div>
+      <div class="stat-label">Median session (avg {{ a.duration_stats.avg }}m)</div>
+    </div>
+  </div>
+  <div class="stat-tile">
+    <span class="icon-badge icon-badge-success">{{ icon('activity') }}</span>
+    <div>
+      <div class="stat-value">{{ a.sessions_per_day | sum(attribute='count') }}</div>
+      <div class="stat-label">Sessions in last {{ a.days }} days</div>
+    </div>
+  </div>
+  <div class="stat-tile">
+    <span class="icon-badge icon-badge-amber">{{ icon('shield') }}</span>
+    <div>
+      {% set succ = a.logins_per_day | sum(attribute='success') %}
+      {% set fail = a.logins_per_day | sum(attribute='failure') %}
+      {% set rate = ((succ / (succ + fail) * 100) | round(0)) if (succ + fail) > 0 else 100 %}
+      <div class="stat-value">{{ rate | int }}%</div>
+      <div class="stat-label">Login success rate ({{ fail }} failed)</div>
+    </div>
+  </div>
+</div>
+
+<div class="chart-grid">
+  <div class="chart-card">
+    <h3>{{ icon('activity', 16) }} Sessions per day</h3>
+    <p class="chart-subtitle">New sessions started, last {{ a.days }} days</p>
+    <div class="bar-chart">
+      {% for d in a.sessions_per_day %}
+      <div class="bar-col" title="{{ d.label }}: {{ d.count }}">
+        <div class="bar" style="height: {{ (d.count / spd_max * 100) if d.count else 2 }}%;"></div>
+        {% if a.days <= 14 %}<span class="bar-label">{{ d.label[4:] }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>{{ icon('shield', 16) }} Login attempts</h3>
+    <p class="chart-subtitle">Successful vs. failed authentications</p>
+    <div class="stacked-bar">
+      {% for d in a.logins_per_day %}
+      {% set total = d.success + d.failure %}
+      <div class="bar-col" title="{{ d.label }}: {{ d.success }} success, {{ d.failure }} failed">
+        {% if total > 0 %}
+        <div class="seg seg-success" style="height: {{ d.success / lpd_max * 100 }}%;"></div>
+        <div class="seg seg-error" style="height: {{ d.failure / lpd_max * 100 }}%;"></div>
+        {% else %}
+        <div class="seg" style="height: 2%; background: var(--color-hairline-soft);"></div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="dot" style="background:var(--color-success);"></span>Success</span>
+      <span class="legend-item"><span class="dot" style="background:var(--color-error-text);"></span>Failed</span>
+    </div>
+  </div>
+</div>
+
+<div class="chart-grid">
+  <div class="chart-card">
+    <h3>{{ icon('clock', 16) }} Activity by hour of day</h3>
+    <p class="chart-subtitle">When sessions start, all-time, local server time</p>
+    <div class="bar-chart">
+      {% for h in a.hourly_activity %}
+      <div class="bar-col" title="{{ '%02d:00' | format(h.hour) }}: {{ h.count }} sessions">
+        <div class="bar" style="height: {{ (h.count / hour_max * 100) if h.count else 2 }}%; background: var(--color-chart-2);"></div>
+        {% if h.hour % 3 == 0 %}<span class="bar-label">{{ h.hour }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>{{ icon('users', 16) }} New user growth</h3>
+    <p class="chart-subtitle">Accounts created, last {{ a.days }} days</p>
+    <div class="bar-chart">
+      {% for d in a.new_users_per_day %}
+      <div class="bar-col" title="{{ d.label }}: {{ d.count }}">
+        <div class="bar" style="height: {{ (d.count / nupd_max * 100) if d.count else 2 }}%; background: var(--color-chart-4);"></div>
+        {% if a.days <= 14 %}<span class="bar-label">{{ d.label[4:] }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="chart-card mb-lg">
+  <h3>{{ icon('grid', 16) }} Usage pattern — day of week × hour of day</h3>
+  <p class="chart-subtitle">Darker cells = more sessions started in that slot, all-time (a "when do people actually connect" correlation view)</p>
+  <div class="heatmap">
+    <div class="heatmap-corner"></div>
+    {% for h in a.weekday_hour_heatmap.hours %}
+    <div class="heatmap-hour-label">{{ h if h % 3 == 0 else '' }}</div>
+    {% endfor %}
+    {% for day in a.weekday_hour_heatmap.days %}
+    <div class="heatmap-day-label">{{ day }}</div>
+    {% for count in a.weekday_hour_heatmap.cells[loop.index0] %}
+    {% set ratio = (count / a.weekday_hour_heatmap.max) if a.weekday_hour_heatmap.max else 0 %}
+    <div class="heatmap-cell" title="{{ day }} {{ loop.index0 }}:00 — {{ count }} sessions" style="background: rgba(255, 56, 92, {{ 0.08 + ratio * 0.85 }});"></div>
+    {% endfor %}
+    {% endfor %}
+  </div>
+</div>
+
+<div class="chart-grid">
+  <div class="chart-card">
+    <h3>{{ icon('clock', 16) }} Session duration distribution</h3>
+    <p class="chart-subtitle">How long sessions last, all-time</p>
+    <div class="bar-chart">
+      {% for b in a.duration_stats.buckets %}
+      <div class="bar-col" title="{{ b.label }}: {{ b.count }}">
+        <div class="bar" style="height: {{ (b.count / dur_max * 100) if b.count else 2 }}%; background: var(--color-chart-5);"></div>
+        <span class="bar-label">{{ b.label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>{{ icon('power', 16) }} Why sessions end</h3>
+    <p class="chart-subtitle">Breakdown of session end reasons, all-time</p>
+    {% if a.end_reason_breakdown %}
+    <div class="donut-legend">
+      {% for r in a.end_reason_breakdown %}
+      <div class="donut-row">
+        <span class="dot" style="background: {{ reason_colors.get(r.reason, 'var(--color-muted)') }};"></span>
+        <span class="donut-label">{{ r.reason.replace('_', ' ') }}</span>
+        <span class="donut-value">{{ r.count }}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: {{ r.count / reason_total * 100 }}%; background: {{ reason_colors.get(r.reason, 'var(--color-muted)') }};"></div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">{{ icon('clock', 28) }}<div>No ended sessions yet.</div></div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="chart-grid">
+  <div class="chart-card">
+    <h3>{{ icon('users', 16) }} Most active users</h3>
+    <p class="chart-subtitle">By number of sessions, all-time</p>
+    {% if a.top_users %}
+    {% for u in a.top_users %}
+    <div class="rank-row">
+      <span class="rank-index">{{ loop.index }}</span>
+      <span class="rank-name">{{ u.username }}</span>
+      <span class="rank-meta">{{ u.total_minutes }}m total</span>
+      <div class="progress-track" style="width: 80px;">
+        <div class="progress-fill" style="width: {{ u.session_count / top_user_max * 100 }}%;"></div>
+      </div>
+      <span class="rank-meta" style="width: 60px; text-align: right;">{{ u.session_count }} sessions</span>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">{{ icon('users', 28) }}<div>No sessions yet.</div></div>
+    {% endif %}
+  </div>
+
+  <div class="chart-card">
+    <h3>{{ icon('alert-triangle', 16) }} Repeated failed logins</h3>
+    <p class="chart-subtitle">Same failure recurring — worth a look for brute-force attempts</p>
+    {% if a.top_failed_login_targets %}
+    {% for f in a.top_failed_login_targets %}
+    <div class="rank-row">
+      <span class="rank-index" style="background:#fef1ee;color:var(--color-error-text);">{{ loop.index }}</span>
+      <span class="rank-name">{{ f.message }}</span>
+      <span class="rank-meta">last {{ f.last_seen }}</span>
+      <span class="badge" style="background:#fef1ee;color:var(--color-error-text);">{{ f.count }}×</span>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">{{ icon('check-circle', 28) }}<div>No failed logins recorded.</div></div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

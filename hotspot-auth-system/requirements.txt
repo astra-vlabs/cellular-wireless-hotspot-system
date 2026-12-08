@@ -1,0 +1,8 @@
+Flask>=3.0
+Werkzeug>=3.0
+itsdangerous>=2.1
+MarkupSafe>=2.1
+waitress>=3.0
+PyYAML>=6.0
+dnslib>=0.9.24
+requests>=2.31

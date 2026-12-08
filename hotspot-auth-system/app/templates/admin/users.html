@@ -1,0 +1,90 @@
+{% extends "admin/_layout.html" %}
+{% set active_page = "users" %}
+{% block title %}Users — Hotspot Admin{% endblock %}
+{% block admin_content %}
+
+<div class="section-header">
+  <h2>{{ icon('users') }} Users</h2>
+</div>
+
+<div class="card mb-lg" style="max-width: 480px;">
+  <div class="section-header" style="margin-bottom: var(--space-base);">
+    <h3 style="margin:0;font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px;">{{ icon('plus', 16) }} Add user</h3>
+  </div>
+  {% if error %}
+  <div class="alert alert-error">{{ icon('alert-triangle', 16) }} {{ error }}</div>
+  {% endif %}
+  <form method="post" action="{{ url_for('dashboard.create_user') }}">
+    <div class="field">
+      <label for="username">Username</label>
+      <div class="input-group">
+        {{ icon('user', 16) }}
+        <input class="text-input" type="text" id="username" name="username" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <div class="input-group">
+        {{ icon('lock', 16) }}
+        <input class="text-input" type="password" id="password" name="password" required>
+      </div>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" name="is_admin"> Grant admin access</label>
+    </div>
+    <button class="btn btn-primary" type="submit">{{ icon('plus', 16) }} Create user</button>
+  </form>
+</div>
+
+<div class="section-header">
+  <h2>All users</h2>
+</div>
+
+<div class="table-card">
+  {% if users %}
+  <table>
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td class="flex-center-gap">
+          <span class="icon-badge icon-badge-purple" style="width:28px;height:28px;">{{ icon('user', 14) }}</span>
+          {{ u.username }}
+        </td>
+        <td>{% if u.is_admin %}<span class="badge badge-admin">{{ icon('shield', 12) }} Admin</span>{% else %}User{% endif %}</td>
+        <td>
+          {% if u.disabled %}
+          <span class="badge badge-inactive">{{ icon('x-circle', 12) }} Disabled</span>
+          {% else %}
+          <span class="badge badge-active">{{ icon('check-circle', 12) }} Active</span>
+          {% endif %}
+        </td>
+        <td>{{ u.created_at }}</td>
+        <td style="white-space: nowrap;">
+          <form method="post" action="{{ url_for('dashboard.toggle_user', user_id=u.id) }}" style="display:inline;">
+            <button class="btn btn-secondary btn-sm" type="submit">{{ 'Enable' if u.disabled else 'Disable' }}</button>
+          </form>
+          <form method="post" action="{{ url_for('dashboard.delete_user', user_id=u.id) }}" style="display:inline;">
+            <button class="btn btn-danger" type="submit">{{ icon('trash', 14) }} Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    {{ icon('users', 32) }}
+    <div>No users yet.</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

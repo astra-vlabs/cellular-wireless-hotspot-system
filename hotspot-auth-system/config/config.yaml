@@ -1,0 +1,28 @@
+cellular:
+  adapter_name: "Cellular"
+  connectivity_check_url: "http://example.com/generate_204"
+  check_interval_seconds: 30
+
+network:
+  cellular_adapter_name: "Cellular"
+  lan_adapter_name: "Local Area Connection* 12"
+  portal_ip: "192.168.137.1"
+
+dns:
+  bind_ip: "192.168.137.1"
+  bind_port: 53
+  upstream: "1.1.1.1"
+
+session:
+  idle_timeout_minutes: 30
+  max_session_hours: 6
+  arp_check_interval_seconds: 60
+
+flask:
+  host: "0.0.0.0"
+  port: 80
+  secret_key: ""
+
+data:
+  db_path: "data/hotspot.db"
+  logs_dir: "data/logs"

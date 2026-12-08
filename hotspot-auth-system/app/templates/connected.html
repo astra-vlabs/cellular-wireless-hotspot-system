@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Connected{% endblock %}
+{% block body %}
+<div class="page">
+  <div class="page-center">
+    <div class="card auth-card">
+      <span class="brand-mark" style="background: var(--color-success);">{{ icon('check-circle', 28) }}</span>
+      <div class="brand">Wireless Hotspot</div>
+      <h1>You're connected</h1>
+      <p class="subtitle">Signed in as <strong>{{ session.username }}</strong></p>
+
+      <div class="alert alert-success">{{ icon('wifi', 16) }} Internet access is active on this device.</div>
+
+      <table style="margin-bottom: 16px;">
+        <tbody>
+          <tr><td class="caption-sm">{{ icon('clock', 14) }} Session started</td><td class="body-sm">{{ session.session_start }}</td></tr>
+          <tr><td class="caption-sm">{{ icon('wifi', 14) }} IP address</td><td class="body-sm">{{ session.ip_address }}</td></tr>
+        </tbody>
+      </table>
+
+      <form method="post" action="{{ url_for('portal.logout') }}">
+        <button class="btn btn-secondary btn-block" type="submit">{{ icon('log-out', 16) }} Disconnect</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

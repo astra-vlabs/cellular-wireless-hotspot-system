@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Sign in to connect{% endblock %}
+{% block body %}
+<div class="page">
+  <div class="page-center">
+    <div class="card auth-card">
+      <span class="brand-mark">{{ icon('wifi', 28) }}</span>
+      <div class="brand">Wireless Hotspot</div>
+      <h1>Sign in to connect</h1>
+      <p class="subtitle">Enter your credentials to get online.</p>
+
+      {% if error %}
+      <div class="alert alert-error">{{ icon('alert-triangle', 16) }} {{ error }}</div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('portal.login') }}">
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="input-group">
+            {{ icon('user', 16) }}
+            <input class="text-input" type="text" id="username" name="username" autocomplete="username" autofocus required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-group">
+            {{ icon('lock', 16) }}
+            <input class="text-input" type="password" id="password" name="password" autocomplete="current-password" required>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">{{ icon('wifi', 16) }} Connect</button>
+      </form>
+    </div>
+  </div>
+  <div class="legal-band">Ask your network administrator if you don't have an account.</div>
+</div>
+{% endblock %}
